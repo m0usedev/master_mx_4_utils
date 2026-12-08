@@ -13,7 +13,7 @@ using System.Windows.Forms;
 //
 // Mientras está activo se muestra un panel (abajo a la derecha, se puede arrastrar u ocultar) con el estado:
 // PID del proceso, segundos de inactividad y pulsaciones simuladas; tiene un botón para probar la pulsación,
-// otro para desactivar y la casilla "Vista local": el panel se ve en pantalla pero no sale en capturas,
+// otro para desactivar y la casilla "No capturar": el panel se ve en pantalla pero no sale en capturas,
 // grabaciones ni pantalla compartida, para que no estorbe al hacer capturas o grabar.
 // También hay un icono verde en la bandeja del sistema (clic: mostrar/ocultar el panel).
 static class NoSleep
@@ -171,7 +171,7 @@ static class NoSleep
             esconder = Boton("—", new Point(300, 8), new Size(28, 26));
             esconder.Click += (s, e) => Hide();
             info = new Label { Location = new Point(14, 40), Size = new Size(316, 38) };
-            ocultar = new CheckBox { Text = "Vista local", Checked = OcultarEnCapturas, Location = new Point(14, 80), AutoSize = true };
+            ocultar = new CheckBox { Text = "No capturar", Checked = OcultarEnCapturas, Location = new Point(14, 80), AutoSize = true };
             ocultar.CheckedChanged += (s, e) => { OcultarEnCapturas = ocultar.Checked; AplicarOcultar(); };
             probar = Boton("Probar ahora", new Point(14, 110), new Size(130, 28));
             probar.Click += (s, e) => { PulsarF15(); Actualizar(); };
