@@ -4,7 +4,8 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
-// Activa/desactiva el modo "no sleep":
+// Activa/desactiva el modo "no sleep", pensado para dejar el equipo trabajando sin vigilancia
+// (procesos largos, agentes de IA, descargas...) sin que se suspenda o se bloquee por inactividad a mitad:
 //  - El equipo no se suspende ni apaga la pantalla.
 //  - Si no se toca teclado ni ratón en un rato, pulsa F15 (tecla que no existe en los teclados
 //    normales y que ninguna aplicación usa) para que el sistema no considere al usuario inactivo.
@@ -12,8 +13,9 @@ using System.Windows.Forms;
 //
 // Mientras está activo se muestra un panel (abajo a la derecha, se puede arrastrar u ocultar) con el estado:
 // PID del proceso, segundos de inactividad y pulsaciones simuladas; tiene un botón para probar la pulsación,
-// otro para desactivar y una casilla para que el panel no aparezca en capturas, grabaciones ni pantalla
-// compartida. También hay un icono verde en la bandeja del sistema (clic: mostrar/ocultar el panel).
+// otro para desactivar y la casilla "Vista local": el panel se ve en pantalla pero no sale en capturas,
+// grabaciones ni pantalla compartida, para que no estorbe al hacer capturas o grabar.
+// También hay un icono verde en la bandeja del sistema (clic: mostrar/ocultar el panel).
 static class NoSleep
 {
     const string NOMBRE_ACTIVO = "Local\\MX4_NoSleep";
