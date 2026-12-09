@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -15,7 +14,6 @@ static class CopiarRuta
 {
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr hWnd, uint flags);
-    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hWnd, StringBuilder sb, int max);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
     const uint GA_ROOT = 2;
@@ -49,10 +47,10 @@ static class CopiarRuta
     const int SWC_DESKTOP = 8, SWFO_NEEDDISPATCH = 1;
 
     [STAThread]
-    static void Main()
+    static int Main()
     {
         IntPtr ventana = VentanaEnFoco();
-        if (ventana == IntPtr.Zero) return;
+        if (ventana == IntPtr.Zero) return 1;
 
         string texto = null;
         try
@@ -64,13 +62,14 @@ static class CopiarRuta
             }
         }
         catch { }
-        if (string.IsNullOrEmpty(texto)) return;
+        if (string.IsNullOrEmpty(texto)) return 1;
 
         for (int i = 0; i < 10; i++)
         {
-            try { Clipboard.SetText(texto, TextDataFormat.UnicodeText); return; }
+            try { Clipboard.SetText(texto, TextDataFormat.UnicodeText); return 0; }
             catch (ExternalException) { Thread.Sleep(50); }
         }
+        return 1;
     }
 
     // Lo exportado para poder probarlo pasando una ventana concreta
@@ -147,17 +146,21 @@ static class CopiarRuta
         return sb.ToString();
     }
 
-    // La ventana en foco; si aún lo tiene la rueda de acciones de Logi, espera a que lo devuelva
+    // Espera a que vuelva el foco al Explorador o al escritorio, no solo a que lo pierda la rueda.
     static IntPtr VentanaEnFoco()
     {
         for (int i = 0; i < 20; i++)
         {
-            IntPtr fg = GetForegroundWindow();
-            uint pid;
-            GetWindowThreadProcessId(fg, out pid);
-            string nombre = "";
-            try { nombre = Process.GetProcessById((int)pid).ProcessName.ToLowerInvariant(); } catch { }
-            if (fg != IntPtr.Zero && !nombre.StartsWith("logi")) return GetAncestor(fg, GA_ROOT);
+            IntPtr ventana = GetAncestor(GetForegroundWindow(), GA_ROOT);
+            if (ventana != IntPtr.Zero)
+            {
+                switch (Clase(ventana))
+                {
+                    case "CabinetWClass": case "ExploreWClass":
+                    case "Progman": case "WorkerW":
+                        return ventana;
+                }
+            }
             Thread.Sleep(50);
         }
         return IntPtr.Zero;

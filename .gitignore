@@ -1,2 +1,7 @@
 *.pdb
 perfiles/backups/
+/README_PRIVATE.md
+/scripts/copilot_setup_*.cs
+/exes/copilot_setup_*.exe
+/exes/copilot_setup_*.js
+/private_wsl/
